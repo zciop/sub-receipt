@@ -1,0 +1,7 @@
+e2e-shots/
+test-artifacts/
+test-results.json
+test-results.md
+__pycache__/
+*.pyc
+.DS_Store
