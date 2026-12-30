@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright Chromium
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Run E2E on desktop 1440x900 and mobile 390x844
+        env:
+          SUB_RECEIPT_SHOTS_DIR: ${{ github.workspace }}/e2e-shots
+        run: python3 test_e2e.py
+
+      - name: Upload E2E results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sub-receipt-e2e
+          path: |
+            e2e-shots/
+            test-results.json
+            test-results.md
