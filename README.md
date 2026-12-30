@@ -40,8 +40,12 @@
 Playwright E2E가 데스크톱(1440×900)·모바일(390×844)에서 파싱 → 합계 검증 → 상태 토글 → reload 유지 → CSV/JSON 내보내기 → 콘솔 에러 0 · 외부 요청 0까지 확인합니다.
 
 ```bash
-python3 work/sub-receipt/test_e2e.py
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 test_e2e.py
 ```
+
+결과는 `test-results.json` · `test-results.md` · `e2e-shots/`(환경변수 `SUB_RECEIPT_SHOTS_DIR`로 변경 가능)에 저장되며, 같은 검증이 GitHub Actions CI(`.github/workflows/ci.yml`)에서도 실행됩니다.
 
 ## 📄 License
 
