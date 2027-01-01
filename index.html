@@ -292,6 +292,51 @@
     .check-amt{font-size:16px}
     .export-actions .btn{flex:1 1 100%}
   }
+
+  /* ── v2: 절감 가능액 요약 ─────────────────────────────── */
+  .saving-box{margin-top:22px;padding:16px 18px 14px;border-radius:18px;background:var(--forest-soft);border:1px solid rgba(59,90,75,.16);text-align:left;}
+  .saving-title{margin:0 0 8px;font:800 14px/1.2 var(--sans);letter-spacing:.06em;color:var(--forest-deep);text-transform:uppercase;}
+  .saving-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+  .saving-list li{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:15.5px;line-height:1.4;color:var(--ink-2);font-weight:700;}
+  .saving-list li span{flex:1 1 auto;min-width:0;}
+  .saving-list li strong{font:800 18px/1.3 var(--sans);color:var(--forest-deep);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .saving-list li em{font-style:normal;font-size:13.5px;font-weight:700;color:var(--ink-3);white-space:nowrap;}
+  .saving-list li.is-zero strong{color:var(--ink-3);}
+
+  /* ── v2: 우선순위 체크리스트 ──────────────────────────── */
+  .ck-summary{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px 16px;margin-bottom:12px;box-shadow:0 18px 36px -34px rgba(60,40,20,.4);}
+  .ck-summary[hidden]{display:none;}
+  .ck-summary-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:16px;font-weight:800;color:var(--ink-2);}
+  .ck-summary-row strong{color:var(--forest-deep);font-variant-numeric:tabular-nums;}
+  .ck-progress{height:10px;border-radius:999px;background:var(--paper-deep);overflow:hidden;margin-top:10px;}
+  .ck-progress>i{display:block;height:100%;width:0%;border-radius:999px;background:var(--forest);transition:width .3s ease;}
+  .rank-badge{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;padding:0 8px;margin-right:8px;border-radius:999px;background:var(--terra-soft);color:var(--terra-deep);font:800 13px/1 var(--sans);letter-spacing:.01em;vertical-align:middle;}
+  .check-row .rank-badge{background:var(--forest-soft);color:var(--forest-deep);}
+  .check-note{display:block;margin-top:3px;font-size:14.5px;font-weight:700;color:var(--forest-deep);}
+
+  /* ── v2: 정리 이력 ────────────────────────────────────── */
+  .history-delta{margin:0 0 12px;font-size:16.5px;font-weight:700;color:var(--ink-2);line-height:1.55;}
+  .history-delta b{color:var(--ink);font-weight:800;}
+  .history-delta .up{color:var(--terra-deep);}
+  .history-delta .down{color:var(--forest-deep);}
+  .history-list{display:flex;flex-direction:column;gap:8px;}
+  .history-item{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:15.5px;color:var(--ink-2);font-weight:700;}
+  .history-item .h-date{flex:0 0 auto;min-width:110px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+  .history-item .h-monthly{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .history-item .h-count{color:var(--ink-3);font-weight:600;}
+  .history-item .h-diff{font-weight:800;margin-left:auto;}
+  .history-item .h-diff.up{color:var(--terra-deep);}
+  .history-item .h-diff.down{color:var(--forest-deep);}
+  .history-item .h-diff.flat{color:var(--ink-3);}
+  .history-empty{border:2px dashed var(--line-strong);border-radius:20px;padding:20px 22px;text-align:center;color:var(--ink-2);font-size:16px;line-height:1.6;background:rgba(255,252,244,.55);}
+  .history-empty strong{display:block;font:800 19px/1.4 var(--serif);color:var(--ink);margin-bottom:2px;}
+  @media (max-width:700px){
+    .saving-list li strong{font-size:16.5px;}
+    .history-item .h-date{min-width:0;}
+    .history-item .h-diff{margin-left:0;}
+    .check-row{grid-template-columns:auto minmax(0,1fr);}
+    .check-amt{grid-column:2;text-align:left;}
+  }
 </style>
 </head>
 <body>
@@ -378,6 +423,14 @@
               </div>
             </dl>
             <p class="r-note" id="sum-note">샘플 문자를 불러오거나 카드 문자를 붙여넣어 시작해 보세요.</p>
+            <div class="saving-box" id="savingBox">
+              <p class="saving-title">절감 가능액 요약</p>
+              <ul class="saving-list">
+                <li id="sv-think-row"><span>해지 고민 모두 해지</span><strong id="sv-think">0원</strong><em id="sv-think-sub">월 0원</em></li>
+                <li id="sv-all-row"><span>해지 예정까지 모두 정리</span><strong id="sv-all">0원</strong><em id="sv-all-sub">월 0원</em></li>
+                <li id="sv-top3-row"><span>우선순위 상위 3개만 해지</span><strong id="sv-top3">0원</strong><em id="sv-top3-sub">대상 없음</em></li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -396,7 +449,14 @@
         <h2 id="check-title">해지 체크리스트</h2>
         <span class="head-side">해지 고민·해지 예정 구독</span>
       </div>
-      <p class="section-lede">해지할 구독의 순서를 하나씩 알려 드려요. 해지를 마친 구독은 체크해 두세요.</p>
+      <p class="section-lede">월 금액이 큰 구독부터 순위를 매겼어요. 위에서부터 하나씩 해지하고, 해지를 마친 구독은 체크해 두세요.</p>
+      <div class="ck-summary" id="ckSummary" hidden>
+        <div class="ck-summary-row">
+          <span id="ckSummaryText">0개 중 0개 완료</span>
+          <strong id="ckRemainText">남은 절감액 연 0원</strong>
+        </div>
+        <div class="ck-progress"><i id="ckBar"></i></div>
+      </div>
       <div id="checklist" class="checklist"></div>
     </section>
 
@@ -407,9 +467,19 @@
       <div class="export-actions">
         <button type="button" id="btn-copy" class="btn btn-forest">📋 요약 텍스트 복사</button>
         <button type="button" id="btn-csv" class="btn btn-ghost">CSV로 저장</button>
+        <button type="button" id="btn-savings-csv" class="btn btn-ghost">절감 우선순위 CSV</button>
         <button type="button" id="btn-json" class="btn btn-ghost">JSON으로 저장</button>
         <button type="button" id="btn-clear" class="btn btn-quiet">전체 비우기</button>
       </div>
+    </section>
+
+    <section aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 id="history-title">정리 이력</h2>
+        <span class="head-side">이 브라우저에만 저장</span>
+      </div>
+      <p class="history-delta" id="historyDelta" hidden></p>
+      <div class="history-list" id="historyList"></div>
     </section>
   </main>
 
@@ -811,7 +881,7 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
       const mm = (m - 1 + k) % 12;
       const lastDay = new Date(yy, mm + 1, 0).getDate();
       const cand = new Date(yy, mm, Math.min(d, lastDay));
-      if (cand > today) return toISO(cand);
+      if (cand >= today) return toISO(cand); // 결제일 당일이면 ‘오늘 결제’(D-0)로 보여 줌
     }
     return null;
   }
@@ -902,6 +972,69 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
 
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, items: state.items })); } catch (e) {}
+    recordHistory();
+  }
+
+  // ─────────────────────────────────────────────────────────
+  //  정리 이력 — 이 브라우저에만 (v2)
+  // ─────────────────────────────────────────────────────────
+  const HISTORY_KEY = 'sub-receipt:history:v1';
+  const HISTORY_MAX = 60;
+  let history = [];
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      history = Array.isArray(arr) ? arr.filter(h => h && typeof h.date === 'string' && Number.isFinite(+h.monthly)).slice(-HISTORY_MAX) : [];
+    } catch (e) { history = []; }
+  }
+  function saveHistory() {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-HISTORY_MAX))); } catch (e) {}
+  }
+  function recordHistory() {
+    if (!state.items.length) return;
+    const s = computeSummary(state.items, state.now);
+    const snap = { date: toISO(state.now), monthly: s.monthly, annual: s.annual, savingAnnual: s.savingAnnual, count: state.items.length };
+    const last = history[history.length - 1];
+    if (last && last.date === snap.date) history[history.length - 1] = snap;
+    else history.push(snap);
+    if (history.length > HISTORY_MAX) history = history.slice(-HISTORY_MAX);
+    saveHistory();
+  }
+  function fmtShortDate(iso) {
+    const p = String(iso).split('-').map(Number);
+    return p.length === 3 ? `${p[1]}월 ${p[2]}일` : iso;
+  }
+  function renderHistory() {
+    const deltaEl = $('#historyDelta');
+    const listEl = $('#historyList');
+    if (!deltaEl || !listEl) return;
+    if (!history.length) {
+      deltaEl.hidden = true;
+      listEl.innerHTML = `<div class="history-empty"><strong>아직 정리 이력이 없어요</strong>구독을 정리하면 오늘의 월 구독료가 여기에 날짜별로 남아요.</div>`;
+      return;
+    }
+    const cur = history[history.length - 1];
+    const prev = history.length > 1 ? history[history.length - 2] : null;
+    deltaEl.hidden = false;
+    if (prev) {
+      const diff = cur.monthly - prev.monthly;
+      const diffHtml = diff < 0 ? `<span class="down">▼${fmtWon(Math.abs(diff))} 절약</span>`
+        : diff > 0 ? `<span class="up">▲${fmtWon(diff)} 증가</span>` : '변화 없음';
+      deltaEl.innerHTML = `지난 기록(${fmtShortDate(prev.date)}) <b>${fmtWon(prev.monthly)}</b> → 오늘 <b>${fmtWon(cur.monthly)}</b> · ${diffHtml}`;
+    } else {
+      deltaEl.innerHTML = `첫 정리 기록 · 오늘 월 구독료 <b>${fmtWon(cur.monthly)}</b> · 구독 <b>${cur.count}개</b>`;
+    }
+    const rows = [];
+    for (let i = history.length - 1; i >= 0 && i >= history.length - 6; i--) {
+      const h = history[i];
+      const d = i > 0 ? h.monthly - history[i - 1].monthly : null;
+      const cls = d === null ? '' : d < 0 ? ' down' : d > 0 ? ' up' : ' flat';
+      const txt = d === null ? '첫 기록' : d < 0 ? `▼${fmtWon(Math.abs(d))}` : d > 0 ? `▲${fmtWon(d)}` : '–';
+      rows.push(`<div class="history-item"><span class="h-date">${fmtShortDate(h.date)}</span><span class="h-monthly">월 ${fmtWon(h.monthly)}</span><span class="h-count">구독 ${h.count}개</span><span class="h-diff${cls}">${txt}</span></div>`);
+    }
+    listEl.innerHTML = rows.join('');
   }
 
   // ─────────────────────────────────────────────────────────
@@ -945,6 +1078,50 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
     else if (s.counts.cancel > 0) note = '해지 예정 구독은 월 구독료에서 빼고 계산했어요.';
     else note = '유지·해지 고민 구독이 모두 월 구독료에 들어 있어요.';
     $('#sum-note').textContent = note;
+    renderSavingScenarios();
+  }
+
+  // 절감 가능액 요약 — 시나리오 3종 (v2)
+  function savingScenarios() {
+    const think = state.items.filter(it => it.status === STATUS.THINK);
+    const cancel = state.items.filter(it => it.status === STATUS.CANCEL);
+    const thinkMonthly = think.reduce((a, it) => a + it.amount, 0);
+    const cancelMonthly = cancel.reduce((a, it) => a + it.amount, 0);
+    const targets = savingTargets();
+    const top3 = targets.slice(0, 3);
+    const top3Monthly = top3.reduce((a, it) => a + it.amount, 0);
+    return {
+      thinkMonthly, thinkAnnual: thinkMonthly * 12, thinkCount: think.length,
+      allMonthly: thinkMonthly + cancelMonthly, allAnnual: (thinkMonthly + cancelMonthly) * 12, allCount: think.length + cancel.length,
+      top3Monthly, top3Annual: top3Monthly * 12, top3Count: top3.length,
+      targets
+    };
+  }
+  function renderSavingScenarios() {
+    const sc = savingScenarios();
+    const set = (id, val, sub, zero) => {
+      const el = $('#' + id); if (el) el.textContent = val;
+      const subEl = $('#' + id + '-sub'); if (subEl) subEl.textContent = sub;
+      const row = $('#' + id + '-row'); if (row) row.classList.toggle('is-zero', !!zero);
+    };
+    set('sv-think', fmtWon(sc.thinkAnnual), '월 ' + fmtWon(sc.thinkMonthly) + ' · ' + sc.thinkCount + '개', sc.thinkAnnual === 0);
+    set('sv-all', fmtWon(sc.allAnnual), '월 ' + fmtWon(sc.allMonthly) + ' · ' + sc.allCount + '개', sc.allAnnual === 0);
+    set('sv-top3', fmtWon(sc.top3Annual), sc.top3Count ? '대상 ' + sc.top3Count + '개 · 월 ' + fmtWon(sc.top3Monthly) : '대상 없음', sc.top3Annual === 0);
+  }
+
+  // 해지 우선순위 — 해지 고민·예정 구독을 ‘줄어드는 금액’ 순으로 (v2)
+  function savingTargets() {
+    return state.items
+      .filter(it => it.status === STATUS.THINK || it.status === STATUS.CANCEL)
+      .map(it => ({ it, score: it.amount * (it.status === STATUS.CANCEL ? 1.2 : 1) }))
+      .sort((a, b) => b.score - a.score || (a.it.name < b.it.name ? -1 : a.it.name > b.it.name ? 1 : 0))
+      .map(x => x.it);
+  }
+  function priorityNote(it, idx) {
+    if (it.status === STATUS.CANCEL) return '이미 해지 예정 — 해지 확인만 남음';
+    if (idx === 0) return '월 금액이 가장 커요 — 먼저 정리';
+    if (it.amount >= 20000) return '월 2만 원 이상 — 큰 지출';
+    return '월 금액 상위 — 다음 순서';
   }
 
   function renderList() {
@@ -995,27 +1172,42 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
 
   function renderChecklist() {
     const box = $('#checklist');
-    const now = state.now;
-    const targets = sortedItems(now).filter(it => it.status === STATUS.THINK || it.status === STATUS.CANCEL);
+    const targets = savingTargets();
+    const sum = $('#ckSummary');
     if (!targets.length) {
+      if (sum) sum.hidden = true;
       box.innerHTML = `<div class="check-empty"><strong>아직 해지할 구독이 없어요</strong>구독을 ‘해지 고민’이나 ‘해지 예정’으로 바꾸면<br>해지 순서를 여기에 하나씩 알려 드려요.</div>`;
       return;
     }
-    box.innerHTML = targets.map(it => `<label class="check-row">
+    box.innerHTML = targets.map((it, idx) => `<label class="check-row" data-key="${esc(it.key)}" data-rank="${idx + 1}">
       <input type="checkbox" class="check-input" data-check="${esc(it.key)}" ${it.checked ? 'checked' : ''}>
       <span class="check-box" aria-hidden="true"></span>
       <span class="check-body">
-        <strong>${esc(it.name)}<span class="tag ${it.status === STATUS.CANCEL ? 'tag-cancel' : 'tag-repeat'}">${it.status}</span></strong>
+        <strong><span class="rank-badge">${idx + 1}순위</span>${esc(it.name)}<span class="tag ${it.status === STATUS.CANCEL ? 'tag-cancel' : 'tag-repeat'}">${it.status}</span></strong>
+        <span class="check-note">${esc(priorityNote(it, idx))} · 연 ${fmtWon(it.amount * 12)} 절약</span>
         <span>${esc(it.cancel || '가맹점 앱·홈페이지에서 정기결제(구독) 해지')}</span>
       </span>
       <span class="check-amt">${fmtWon(it.amount)}<small>/월</small></span>
     </label>`).join('');
+    // 진행률 · 남은 절감액
+    const done = targets.filter(it => it.checked);
+    const totalAnnual = targets.reduce((a, it) => a + it.amount * 12, 0);
+    const doneAnnual = done.reduce((a, it) => a + it.amount * 12, 0);
+    if (sum) {
+      sum.hidden = false;
+      $('#ckSummaryText').textContent = `${targets.length}개 중 ${done.length}개 해지 완료`;
+      $('#ckRemainText').textContent = done.length === targets.length
+        ? `모두 정리 — 연 ${fmtWon(totalAnnual)} 절약`
+        : `남은 절감액 연 ${fmtWon(totalAnnual - doneAnnual)}`;
+      $('#ckBar').style.width = Math.round(done.length / targets.length * 100) + '%';
+    }
   }
 
   function renderAll() {
     renderSummary();
     renderList();
     renderChecklist();
+    renderHistory();
   }
 
   // ─────────────────────────────────────────────────────────
@@ -1160,6 +1352,8 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
     L.push(`• 1년 환산: ${fmtWon(s.annual)}${s.annual > 0 ? ` (${annualHeadline(s.annual).replace('1년이면 ', '')})` : ''}`);
     L.push(`• 다음 결제: ${s.next ? `${fmtFullDate(s.next.date)} (${ddayLabel(s.next.days)}) ${s.next.item.name} ${fmtWon(s.next.item.amount)}` : '예정 없음'}`);
     L.push(`• 해지 시 1년 절약액: ${fmtWon(s.savingAnnual)}`);
+    const sc = savingScenarios();
+    L.push(`• 절감 가능액: 해지 고민 모두 해지 연 ${fmtWon(sc.thinkAnnual)} · 전부 정리 연 ${fmtWon(sc.allAnnual)} · 상위 3개만 연 ${fmtWon(sc.top3Annual)}`);
     L.push(`• 구독 ${state.items.length}개 — 유지 ${s.counts.keep} · 해지 고민 ${s.counts.think} · 해지 예정 ${s.counts.cancel}`);
     if (state.items.length) {
       L.push('');
@@ -1170,11 +1364,16 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
         L.push(`[${it.status}] ${it.name} ${fmtWon(it.amount)}/월 · 최근 결제 ${it.lastDate ? fmtFullDate(it.lastDate) : '미정'}${tail}`);
       }
     }
-    const cl = sortedItems(now).filter(it => it.status === STATUS.THINK || it.status === STATUS.CANCEL);
+    const cl = savingTargets();
     if (cl.length) {
       L.push('');
-      L.push('— 해지 체크리스트 —');
-      for (const it of cl) L.push(`${it.checked ? '☑' : '□'} ${it.name} — ${it.cancel || '정기결제 해지'}`);
+      L.push('— 해지 우선순위 체크리스트 —');
+      cl.forEach((it, i) => L.push(`${it.checked ? '☑' : '□'} ${it.name} — ${it.cancel || '정기결제 해지'} · ${i + 1}순위 · 연 ${fmtWon(it.amount * 12)} 절약`));
+    }
+    if (history.length > 1) {
+      const cur = history[history.length - 1], prev = history[history.length - 2];
+      L.push('');
+      L.push(`• 정리 이력: 지난 기록(${fmtShortDate(prev.date)}) 월 ${fmtWon(prev.monthly)} → 오늘 월 ${fmtWon(cur.monthly)}`);
     }
     return L.join('\n');
   }
@@ -1228,6 +1427,18 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
     return '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
   }
 
+  function toSavingsCSV() {
+    const targets = savingTargets();
+    const head = ['해지 우선순위', '구독', '월 금액(원)', '상태', '연 절감액(원)', '해지 방법', '해지 완료'];
+    const q = v => /[",\r\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+    const rows = targets.map((it, i) => [
+      String(i + 1), it.name, String(it.amount), it.status, String(it.amount * 12),
+      it.cancel || '가맹점 앱·홈페이지에서 정기결제(구독) 해지', it.checked ? 'Y' : 'N'
+    ]);
+    if (!rows.length) rows.push(['', '해지 대상 없음', '', '', '', '', '']);
+    return '\ufeff' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+  }
+
   function toJSON() {
     const now = state.now;
     const s = computeSummary(state.items, now);
@@ -1240,8 +1451,13 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
         annual: s.annual,
         savingAnnual: s.savingAnnual,
         nextPayment: s.next ? { date: s.next.date, daysUntil: s.next.days, merchant: s.next.item.name, amount: s.next.item.amount } : null,
-        counts: s.counts
+        counts: s.counts,
+        savingScenarios: (() => {
+          const sc = savingScenarios();
+          return { thinkAnnual: sc.thinkAnnual, allAnnual: sc.allAnnual, top3Annual: sc.top3Annual };
+        })()
       },
+      history: history.slice(-12),
       items: sortedItems(now).map(it => ({
         name: it.name,
         amount: it.amount,
@@ -1252,7 +1468,9 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
         recognizedBy: it.source,
         occurrences: it.occurrences,
         cancelHint: it.cancel,
-        checklistDone: !!it.checked
+        checklistDone: !!it.checked,
+        priority: (it.status === STATUS.THINK || it.status === STATUS.CANCEL) ? (savingTargets().findIndex(t => t.key === it.key) + 1) : null,
+        annualSavingIfCanceled: (it.status === STATUS.THINK || it.status === STATUS.CANCEL) ? it.amount * 12 : 0
       }))
     }, null, 2);
   }
@@ -1267,6 +1485,13 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
     if (!state.items.length) { toast('저장할 영수증이 아직 없어요'); return; }
     download(`구독-영수증-${toISO(state.now)}.csv`, toCSV(), 'text/csv;charset=utf-8');
     toast('CSV 파일로 저장했어요');
+  });
+
+  $('#btn-savings-csv').addEventListener('click', () => {
+    const targets = savingTargets();
+    if (!targets.length) { toast('해지 고민·해지 예정 구독이 아직 없어요'); return; }
+    download(`절감-우선순위-${toISO(state.now)}.csv`, toSavingsCSV(), 'text/csv;charset=utf-8');
+    toast('절감 우선순위 CSV를 저장했어요');
   });
 
   $('#btn-json').addEventListener('click', () => {
@@ -1310,6 +1535,8 @@ transition:border-color .15s ease,background .15s ease,transform .12s ease;-webk
   // ─────────────────────────────────────────────────────────
   state.now = new Date();
   state.items = loadState();
+  loadHistory();
+  if (state.items.length) recordHistory();
   const addDate = $('#add-date');
   if (addDate) addDate.value = toISO(state.now);
   autoGrowTA();

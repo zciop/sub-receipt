@@ -139,7 +139,8 @@ def dday_label(days: int) -> str:
     return "오늘 결제" if days == 0 else f"D-{days}"
 
 
-TODAY = date.today()
+TODAY = date(2026, 12, 30)  # v2: 날짜 의존 테스트를 고정 날짜로 (page.clock.install과 함께)
+FIXED_NOW = "2026-12-30T12:00:00+09:00"
 # 샘플 12건의 최근 결제일 (월별 결제일)
 SAMPLE_LAST = {
     "netflix": date(2026, 12, 3), "youtube": date(2026, 12, 5), "spotify": date(2026, 12, 1),
@@ -192,6 +193,7 @@ def main() -> int:
         ctx.grant_permissions(["clipboard-read", "clipboard-write"])
         page = ctx.new_page()
         attach(page, "desktop")
+        page.clock.install(time=FIXED_NOW)
         page.goto(HTML_URI)
         page.wait_for_load_state("load")
 
@@ -393,6 +395,7 @@ def main() -> int:
         # ════════════════════════════════════════════════════════════
         ctx_b = browser.new_context(viewport={"width": 1440, "height": 900})
         pb = ctx_b.new_page()
+        pb.clock.install(time=FIXED_NOW)
         attach(pb, "clear")
         pb.goto(HTML_URI)
         pb.wait_for_load_state("load")
@@ -415,6 +418,7 @@ def main() -> int:
         # ════════════════════════════════════════════════════════════
         ctx_m = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, is_mobile=True, has_touch=True)
         pm = ctx_m.new_page()
+        pm.clock.install(time=FIXED_NOW)
         attach(pm, "mobile")
         pm.goto(HTML_URI)
         pm.wait_for_load_state("load")
